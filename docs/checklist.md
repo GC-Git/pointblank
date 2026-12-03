@@ -304,6 +304,15 @@ Status: draft, awaiting owner sign-off
   shell explosions, wounded and dead are visible; spotted-enemy markers are clearer; the
   starting zoom is sensible; screenshot tests cover each and the fog-of-war boundary holds.
 
+- [ ] **2.14 View polish follow-ups** (S)
+  Do after the 2.7 play-through unless the owner asks sooner. From the 2.13 review: own
+  casualties can sit under living men (25-35% of casualty samples within 8 px of a living
+  figure in some seeds); crowded prone squads with unknown direction look like a lattice; the
+  map fills under half the screen height; the legend row may overflow; the unknown-facing
+  cross resembles the fire-mission X; the 2.5a 'symbols never touch' test now runs only at
+  14 px/m and the opening-view spacing check allows men 6 px apart.
+  *Done when:* each is fixed or explicitly accepted by the owner, with tests.
+
 - [ ] **2.7 First playable scenarios** (S) ⛳
   Two scenarios: *fix and assault* (US platoon + tank vs German MG position) and
   *bombard and creep* (US with artillery vs dug-in German squad), against a simple

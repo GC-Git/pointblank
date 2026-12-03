@@ -115,7 +115,7 @@ public class GraphicsTests(ITestOutputHelper output)
             c.Camera.Set(watched.X, watched.Y, scale);
             var streaks = c.Frame().OfType<LinePrim>().Where(l => l.Colour == Palette.OwnTracer || l.Colour == Palette.EnemyTracer).ToArray();
             Assert.All(streaks, l => Assert.True(Length(l.A, l.B) <= FrameBuilder.TracerLength + 0.1f, $"{Length(l.A, l.B)} px streak"));
-            var places = Places.Of(c.Battle.View.Squads, c.Camera);
+            var places = c.Placed();
             foreach (var shot in c.Battle.View.SeenShots.Where(s => s.Own))
             {
                 var r = FrameBuilder.Size(c.Camera);

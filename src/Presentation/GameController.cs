@@ -78,6 +78,7 @@ public sealed class GameController
     private readonly Dictionary<int, (long Tick, RoeMode Roe)> _queuedRoe = [];
     private readonly MapView _map;
     private readonly SightOverlay _sight = new();
+    private readonly PlaceSmoother _placer;
     private readonly Effects _effects = new();
 
     public GameController(PlayerBattle battle, Layout? layout = null)
@@ -85,6 +86,7 @@ public sealed class GameController
         Battle = battle;
         Layout = layout ?? new Layout();
         _map = battle.View.Map ?? throw new InvalidOperationException("The battle has no map.");
+        _placer = new PlaceSmoother(_map);
         Camera = new Camera(Layout.Map);
         Camera.Fit(_map);
     }
@@ -163,6 +165,7 @@ public sealed class GameController
     public void Step()
     {
         Battle.Step();
+        _placer.Update(Battle.View.Squads, Camera);
         RememberIncoming();
         RememberRefusals();
         _effects.Remember(Battle.View);
@@ -235,6 +238,20 @@ public sealed class GameController
 
     /// <summary>Units, contacts, orders and the interface.</summary>
     public IReadOnlyList<Prim> Frame() => FrameBuilder.Build(this);
+
+    /// <summary>
+    /// Where each able own man is drawn: his crowd-eased place, the offset held here and moved at most a pixel a tick
+    /// (item 2.13). Drawing and picking both use it.
+    /// </summary>
+    public IReadOnlyDictionary<int, Pt> Placed()
+    {
+        if (_placer.Scale <= 0 || MathF.Abs((Camera.Scale / _placer.Scale) - 1) > 0.03f)
+        {
+            _placer.Update(Battle.View.Squads, Camera);
+        }
+
+        return _placer.Positions(Battle.View.Squads, Camera);
+    }
 
     public IReadOnlyList<UiButton> Buttons()
     {
@@ -322,7 +339,7 @@ public sealed class GameController
             return;
         }
 
-        var places = Places.Of(Battle.View.Squads, Camera);
+        var places = Placed();
         var best = Battle.View.Squads
             .SelectMany(q => q.Soldiers.Select(s => (q.Id, D: Distance(Drawn(places, s), at))))
             .Where(h => h.D <= PickPixels)
@@ -349,7 +366,7 @@ public sealed class GameController
             _selected.Clear();
         }
 
-        var places = Places.Of(Battle.View.Squads, Camera);
+        var places = Placed();
         foreach (var q in Battle.View.Squads)
         {
             if (q.Soldiers.Any(s => box.Contains(Drawn(places, s))))

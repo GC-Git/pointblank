@@ -46,7 +46,7 @@ public static class FrameBuilder
 
         Incoming(list, c, squads);
 
-        var places = Places.Of(squads, camera);
+        var places = c.Placed();
 
         // Selection rings go under every man, so a ring never hides a neighbour.
         foreach (var man in squads.Where(q => c.Selected.Contains(q.Id)).SelectMany(q => q.Soldiers).Where(Able))
@@ -148,7 +148,7 @@ public static class FrameBuilder
         var camera = c.Camera;
         var tick = c.Battle.View.Tick;
         var life = Effects.TracerTicks(c.Clock.Speed);
-        var places = Places.Of(c.Battle.View.Squads, camera);
+        var places = c.Placed();
         foreach (var shot in c.Effects.Shots(tick, c.Clock.Speed))
         {
             var (dx, dy) = (shot.DirX.F(), shot.DirY.F());
