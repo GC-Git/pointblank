@@ -260,7 +260,7 @@ Status: draft, awaiting owner sign-off
   *Done when:* a delivered Defend halts the move through the chain of command with per-man
   reactions, with tests.
 
-- [ ] **2.4d Posture follow-ups** (S)
+- [x] **2.4d Posture follow-ups** (S)
   Do before 2.7 unless the owner defers it. From the 2.4b review (seeds 1-50): the posture
   metric excuses every routing rise, including a few personally pinned men (4 cases in
   equal-fire and fix-assault); a new movement order replaces a pending AI get-down with a
@@ -303,6 +303,15 @@ Status: draft, awaiting owner sign-off
   is working; tracers and muzzle flashes are drawn only for fire the player's side could see;
   shell explosions, wounded and dead are visible; spotted-enemy markers are clearer; the
   starting zoom is sensible; screenshot tests cover each and the fog-of-war boundary holds.
+
+- [ ] **2.14 View polish follow-ups** (S)
+  Do after the 2.7 play-through unless the owner asks sooner. From the 2.13 review: own
+  casualties can sit under living men (25-35% of casualty samples within 8 px of a living
+  figure in some seeds); crowded prone squads with unknown direction look like a lattice; the
+  map fills under half the screen height; the legend row may overflow; the unknown-facing
+  cross resembles the fire-mission X; the 2.5a 'symbols never touch' test now runs only at
+  14 px/m and the opening-view spacing check allows men 6 px apart.
+  *Done when:* each is fixed or explicitly accepted by the owner, with tests.
 
 - [ ] **2.7 First playable scenarios** (S) ⛳
   Two scenarios: *fix and assault* (US platoon + tank vs German MG position) and
@@ -483,3 +492,5 @@ Status: draft, awaiting owner sign-off
   From the 2.12 review: some Quick_check tests pass with suppression disabled; the speed guard
   misses an added Skip or a removed test file; the 40-squad AI budget test has no quick
   equivalent; the bombard quick check takes 18 s; SeedRuns has no direct test.
+  From the 2.4d review: no test isolates a new rise requested mid-halt; the pinned get-down
+  case passes without the fix; no test that a routing move still replaces a get-down.
