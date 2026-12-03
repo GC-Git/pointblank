@@ -296,7 +296,7 @@ Status: draft, awaiting owner sign-off
     posture, or finish getting lower; men of an idle squad on their own short moves stop the
     same way. A squad stopped by a pin or by morale still stops at once.
 
-- [ ] **2.13 Readable placeholder graphics** (S)
+- [x] **2.13 Readable placeholder graphics** (S)
   Do before 2.7: the owner could not tell what was happening when playing. Plain placeholder
   shapes; pixel art stays milestone 3.
   *Done when:* soldier shapes clearly show standing, kneeling and prone and which way each man
@@ -319,6 +319,31 @@ Status: draft, awaiting owner sign-off
   scripted defender.
   *Done when:* both run start to finish from the runner and in Godot with no errors.
   **Owner plays both and signs off on the feel (Milestone 3 in the spec).**
+  *Built:* `fix-and-assault` and `bombard-and-creep` (the older `fix-assault` and `bombard-creep`
+  stay as test scenarios). You command the US side; the German side is a scripted defender (its
+  fighting squad is ordered to Defend at tick 0 and then acts on the unit AI, from what its own
+  side knows). A referee ends the battle (position taken, German force destroyed, your force
+  unable to fight, or the time limit) and a plain results text shows casualties. No tank exists
+  yet (milestone 5): in `fix-and-assault` a third rifle squad stands in for it as the base of
+  fire, and the briefing says so.
+  **How to play.** Build once, from the repo root. In PowerShell (Godot 4.7 mono at
+  `C:\Godot_v4.7-stable_mono_win64`):
+  ```powershell
+  dotnet build PointBlank.sln
+  & "C:\Godot_v4.7-stable_mono_win64\Godot_v4.7-stable_mono_win64.exe" --path game                                   # scenario menu
+  & "C:\Godot_v4.7-stable_mono_win64\Godot_v4.7-stable_mono_win64.exe" --path game -- --scenario fix-and-assault      # fix and assault
+  & "C:\Godot_v4.7-stable_mono_win64\Godot_v4.7-stable_mono_win64.exe" --path game -- --scenario bombard-and-creep    # bombard and creep
+  ```
+  In Command Prompt, on a PC where Godot is somewhere else (change the path to your own
+  `Godot_v4.7-stable_mono_win64.exe`; add `--seed 7` after `--` for another battle):
+  ```bat
+  cd C:\path	o\pointblankdev
+  dotnet build PointBlank.sln
+  "D:\Tools\Godot\Godot_v4.7-stable_mono_win64.exe" --path game
+  "D:\Tools\Godot\Godot_v4.7-stable_mono_win64.exe" --path game -- --scenario fix-and-assault
+  "D:\Tools\Godot\Godot_v4.7-stable_mono_win64.exe" --path game -- --scenario bombard-and-creep
+  ```
+  Read the briefing, press Enter to start; on the end screen, Enter returns to the menu.
 
 - [ ] **2.8 Ambush order** (S)
   After the 2.7 play-through. Proposed behaviour, to be confirmed by the owner before

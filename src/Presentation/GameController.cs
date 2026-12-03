@@ -108,6 +108,17 @@ public sealed class GameController
 
     public Effects Effects => _effects;
 
+    /// <summary>Whether the briefing is on the screen: the battle waits behind it (item 2.7).</summary>
+    public bool ShowBriefing { get; private set; }
+
+    /// <summary>Puts the briefing up, if the scenario has one.</summary>
+    public void StartWithBriefing() => ShowBriefing = Battle.Briefing != null;
+
+    public void DismissBriefing() => ShowBriefing = false;
+
+    /// <summary>Whether the referee has ended the battle: the clock stops and the results are on the screen.</summary>
+    public bool Over => Battle.Result != null;
+
     /// <summary>The selected own squads, by id.</summary>
     public IReadOnlyList<int> Selected => _selected.ToArray();
 
@@ -224,7 +235,7 @@ public sealed class GameController
     /// <summary>Runs the ticks that a frame of this length earns. Returns how many.</summary>
     public int Advance(double seconds)
     {
-        var ticks = Clock.Advance(seconds);
+        var ticks = ShowBriefing || Over ? 0 : Clock.Advance(seconds);
         for (var i = 0; i < ticks; i++)
         {
             Step();

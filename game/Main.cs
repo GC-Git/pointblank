@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using PointBlank.Presentation;
@@ -21,37 +22,34 @@ public partial class Main : Node2D
     private GameController? _game;
     private (float, float, float) _drawnCamera;
     private Pt? _dragFrom;
+    private readonly Layout _layout = new();
+    private LaunchOptions? _options;
     private bool _screenshot;
 
     public override void _Ready()
     {
         try
         {
-            var options = LaunchOptions.Parse(OS.GetCmdlineUserArgs());
-            _screenshot = options.Screenshot;
-            _game = new GameController(PlayerBattle.Create(options.Scenario, options.Seed, options.Scripted));
-            _game.Select(options.Select);
-            // The opening view is on the player's forces, unless the command line asks for something else.
-            if (!options.WholeMap && options.Zoom == null && options.Center == null)
+            _options = LaunchOptions.Parse(OS.GetCmdlineUserArgs());
+            _screenshot = _options.Screenshot;
+            if (!_screenshot)
             {
-                _game.FrameOwnForces();
+                AddChild(_terrain);
             }
 
-            if (options.Zoom != null || options.Center != null)
+            if (!_screenshot)
             {
-                var (x, y) = options.Center ?? (_game.Camera.CentreX, _game.Camera.CentreY);
-                _game.Camera.Set(x, y, options.Zoom ?? _game.Camera.Scale);
+                AddChild(_frame);
             }
 
-            if (_screenshot)
+            // With no scenario named the game opens on the scenario menu (a screenshot run needs one: the default is fix-assault).
+            if (_options.Scenario == null && !_screenshot)
             {
-                _ = CaptureAsync(options);
+                ShowMenu();
             }
             else
             {
-                AddChild(_terrain);
-                AddChild(_frame);
-                Redraw();
+                StartBattle(_options.Scenario ?? "fix-assault");
             }
         }
         catch (Exception e)
@@ -60,10 +58,56 @@ public partial class Main : Node2D
         }
     }
 
+    private void ShowMenu()
+    {
+        _game = null;
+        _terrain.Show([]);
+        _frame.Show(Screens.Menu(_layout, PlayerBattle.Playable));
+    }
+
+    private void StartBattle(string scenario)
+    {
+        var options = _options!;
+        _game = new GameController(PlayerBattle.Create(scenario, options.Seed, options.Scripted), _layout);
+        _game.Select(options.Select);
+        _drawnCamera = (float.NaN, 0, 0);
+        // The opening view is on the player's forces, unless the command line asks for something else.
+        if (!options.WholeMap && options.Zoom == null && options.Center == null)
+        {
+            _game.FrameOwnForces();
+        }
+
+        if (options.Zoom != null || options.Center != null)
+        {
+            var (x, y) = options.Center ?? (_game.Camera.CentreX, _game.Camera.CentreY);
+            _game.Camera.Set(x, y, options.Zoom ?? _game.Camera.Scale);
+        }
+
+        if (!_screenshot || options.Briefing)
+        {
+            _game.StartWithBriefing();
+        }
+
+        if (_screenshot)
+        {
+            _ = CaptureAsync(options, scenario);
+        }
+        else
+        {
+            Redraw();
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (_game == null || _screenshot)
         {
+            return;
+        }
+
+        if (_game.ShowBriefing || _game.Over)
+        {
+            Redraw();
             return;
         }
 
@@ -77,8 +121,20 @@ public partial class Main : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_game == null || _screenshot)
+        if (_screenshot)
         {
+            return;
+        }
+
+        if (_game == null)
+        {
+            MenuInput(@event);
+            return;
+        }
+
+        if (_game.ShowBriefing || _game.Over)
+        {
+            ScreenInput(_game, @event);
             return;
         }
 
@@ -98,6 +154,48 @@ public partial class Main : Node2D
             case InputEventKey { Pressed: true, Echo: false } key:
                 KeyInput(_game, key.Keycode);
                 break;
+        }
+    }
+
+    private void MenuInput(InputEvent @event)
+    {
+        var scenarios = PlayerBattle.Playable;
+        string? chosen = null;
+        if (@event is InputEventKey { Pressed: true, Echo: false } key && key.Keycode >= Key.Key1 && key.Keycode < Key.Key1 + scenarios.Count)
+        {
+            chosen = scenarios[(int)(key.Keycode - Key.Key1)].Id;
+        }
+        else if (@event is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } click)
+        {
+            chosen = Screens.MenuEntries(_layout, scenarios).Where(e => e.Area.Contains(At(click.Position))).Select(e => e.Id).FirstOrDefault();
+        }
+
+        if (chosen != null)
+        {
+            try
+            {
+                StartBattle(chosen);
+            }
+            catch (Exception e)
+            {
+                Fail(e);
+            }
+        }
+    }
+
+    /// <summary>The briefing starts the battle (Enter, Space or the button); the end screen returns to the menu (Enter).</summary>
+    private void ScreenInput(GameController game, InputEvent @event)
+    {
+        var key = @event is InputEventKey { Pressed: true, Echo: false } k && k.Keycode is Key.Enter or Key.KpEnter or Key.Space;
+        var button = @event is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } click
+            && Screens.StartButton(_layout).Contains(At(click.Position));
+        if (game.ShowBriefing && (key || button))
+        {
+            game.DismissBriefing();
+        }
+        else if (game.Over && key)
+        {
+            ShowMenu();
         }
     }
 
@@ -187,7 +285,12 @@ public partial class Main : Node2D
 
     private void Redraw()
     {
-        var game = _game!;
+        if (_game == null)
+        {
+            return;
+        }
+
+        var game = _game;
         var camera = (game.Camera.CentreX, game.Camera.CentreY, game.Camera.Scale);
         if (camera != _drawnCamera)
         {
@@ -202,7 +305,7 @@ public partial class Main : Node2D
     /// Screenshot mode: steps to each asked tick, paints into an off-screen viewport of the layout's size (so the window's
     /// size and display scaling do not matter), saves a PNG per tick and quits. It needs a real renderer.
     /// </summary>
-    private async Task CaptureAsync(LaunchOptions options)
+    private async Task CaptureAsync(LaunchOptions options, string scenario)
     {
         try
         {
@@ -237,6 +340,12 @@ public partial class Main : Node2D
 
             foreach (var tick in options.Ticks)
             {
+                // Only a capture at tick 0 can show the briefing.
+                if (tick > 0)
+                {
+                    game.DismissBriefing();
+                }
+
                 while (game.Battle.View.Tick < tick)
                 {
                     game.Step();
@@ -247,7 +356,7 @@ public partial class Main : Node2D
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-                var path = System.IO.Path.Combine(directory, $"{options.Scenario}-seed{options.Seed}-tick{tick}.png");
+                var path = System.IO.Path.Combine(directory, $"{scenario}-seed{options.Seed}-tick{tick}.png");
                 var error = viewport.GetTexture().GetImage().SavePng(path);
                 if (error != Error.Ok)
                 {

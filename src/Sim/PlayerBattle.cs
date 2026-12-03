@@ -25,7 +25,16 @@ public sealed class PlayerBattle
 
     /// <summary>The setups <see cref="Create"/> accepts.</summary>
     public static IReadOnlyList<string> ScenarioIds { get; } =
-        ["fix-assault", "bombard-creep", ViewSandboxScenario.ScenarioId];
+        ["fix-assault", "bombard-creep", ViewSandboxScenario.ScenarioId, PlayableScenario.FixAndAssaultId, PlayableScenario.BombardAndCreepId];
+
+    /// <summary>The playable scenarios (item 2.7), for the menu.</summary>
+    public static IReadOnlyList<ScenarioBriefing> Playable => PlayableScenario.Briefings;
+
+    /// <summary>The briefing of a playable scenario; null for a test scenario.</summary>
+    public ScenarioBriefing? Briefing => Playable.FirstOrDefault(b => b.Id == ScenarioId);
+
+    /// <summary>How the battle ended, once the referee has called it (playable scenarios only); null while it goes on.</summary>
+    public BattleVerdict? Result => World.FindSystem<BattleFlow>()?.Result;
 
     public string ScenarioId { get; }
 
@@ -48,6 +57,8 @@ public sealed class PlayerBattle
             "fix-assault" => new FixAssaultScenario(FixAssaultMode.BaseOfFire),
             "bombard-creep" => new BombardCreepScenario(barrage: true),
             ViewSandboxScenario.ScenarioId => new ViewSandboxScenario(),
+            PlayableScenario.FixAndAssaultId => new PlayableScenario(fix: true, plan: true),
+            PlayableScenario.BombardAndCreepId => new PlayableScenario(fix: false, plan: true),
             _ => throw new ArgumentException($"Unknown scenario '{scenarioId}'. Known: {string.Join(", ", ScenarioIds)}."),
         };
 

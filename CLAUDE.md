@@ -199,6 +199,13 @@ is no clear fix, the second attempt also fails, or a design or realism decision 
 it stops and waits for the owner. Nothing is ever merged on a DON'T MERGE without the
 owner's explicit OK.
 
+**Lighter review (owner's decision, 2026-12-02):** low-risk items (docs, labels, small view
+or screen changes, test-only changes) are merged on the builder's own tests plus a quick
+coordinator check, with no separate evaluator. The full independent evaluator stays for
+changes to how soldiers behave (Sim rules, AI, orders, morale, fire), anything touching fog
+of war or hidden-enemy information, and every owner sign-off item. When unsure, use the
+full review.
+
 ## Permissions
 
 `.claude/settings.json` denies pushes to `main`, force pushes, `git reset --hard` and

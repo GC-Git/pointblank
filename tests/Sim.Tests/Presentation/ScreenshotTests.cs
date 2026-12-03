@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using PointBlank.Presentation;
+using PointBlank.Sim;
 using PointBlank.Sim.Map;
 using PointBlank.Sim.Org;
 using PointBlank.Sim.Sight;
@@ -240,6 +241,41 @@ public class ScreenshotTests
         Assert.All(
             Men(c, "de").Select(s => ScreenOf(c, s)).Where(at => contacts.All(k => Gap(at, k) > 40)),
             at => Assert.False(late.Near(at, 2, Palette.IsEnemy), "an unspotted enemy is drawn"));
+    }
+
+    [ScreenshotTheory]
+    [InlineData("fix-and-assault", 3)]
+    [InlineData("bombard-and-creep", 1)]
+    public void The_briefing_the_battle_and_the_end_screen_are_drawn(string scenario, int seed)
+    {
+        // The scripted US plan ends the battle somewhere before the time limit, or at it; the twin finds the tick.
+        var twin = new GameController(PlayerBattle.Create(scenario, (ulong)seed, true));
+        while (!twin.Over)
+        {
+            twin.Step();
+        }
+
+        var end = (int)twin.Battle.Result!.Tick;
+        var out_ = Path.Combine(Root(), "TestResults", "screens", "playable");
+        Capture("--scenario", scenario, "--seed", $"{seed}", "--ticks", $"0,{end / 2},{end + 5}", "--scripted", "--briefing", "--out", out_, Opening);
+        Png Frame(int tick) => Png.Load(Path.Combine(out_, $"{scenario}-seed{seed}-tick{tick}.png"));
+        var layout = twin.Layout;
+        var start = Screens.StartButton(layout);
+
+        // The briefing is up at the start: the start button is drawn, and the battle is not on the clock yet.
+        Assert.True(Frame(0).Count(start, p => p == Palette.ButtonActive) > start.W * start.H * 0.8f, "briefing's start button");
+
+        // Mid-battle there is neither a briefing nor results.
+        var mid = Frame(end / 2);
+        Assert.True(mid.Count(start, p => p == Palette.ButtonActive) < start.W * start.H * 0.1f, "no briefing while it is fought");
+
+        var panel = new Area((layout.Width - 860) / 2f, (layout.Height - 300) / 2f, 860, 300);
+
+        // At the end the results panel stands in the middle in the colour of the outcome.
+        var colour = twin.Battle.Result!.Outcome == BattleOutcome.Victory ? Palette.MoraleBar : Palette.EnemyTracked;
+        var ended = Frame(end + 5);
+        Assert.True(ended.Count(new Area(panel.X, panel.Y, panel.W, 4), p => p == colour) > panel.W * 2, "results panel border");
+        Assert.True(ended.Count(panel, p => p == Palette.Panel) > panel.W * panel.H * 0.5f, "results panel body");
     }
 
     [ScreenshotFact]

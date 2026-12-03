@@ -17,6 +17,9 @@ public class UiBoundaryTests
     [
         "PointBlank.Sim.Fixed",
         "PointBlank.Sim.PlayerBattle",
+        "PointBlank.Sim.ScenarioBriefing",
+        "PointBlank.Sim.BattleVerdict",
+        "PointBlank.Sim.BattleOutcome",
         "PointBlank.Sim.SideView",
         "PointBlank.Sim.SquadView",
         "PointBlank.Sim.SoldierView",
