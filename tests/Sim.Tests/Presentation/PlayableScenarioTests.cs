@@ -47,6 +47,13 @@ public class PlayableScenarioTests
         Assert.Contains("stands in", text);
     }
 
+    [Fact]
+    public void Only_bombard_and_creep_has_artillery()
+    {
+        Assert.Equal(0, PlayerBattle.Create(PlayableScenario.FixAndAssaultId, 1).View.MissionsLeft);
+        Assert.True(PlayerBattle.Create(PlayableScenario.BombardAndCreepId, 1).View.MissionsLeft > 0);
+    }
+
     [Theory]
     [MemberData(nameof(Scenarios))]
     public void The_player_has_no_orders_of_their_own_but_the_defender_does(string id)

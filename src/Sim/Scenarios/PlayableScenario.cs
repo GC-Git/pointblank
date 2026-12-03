@@ -107,9 +107,13 @@ internal sealed class PlayableScenario : IScenario
         var command = new CommandSystem(org, move, CommandRules.FromData(data), fire, suppression);
         var ai = new UnitAiSystem(map, org, move, fire, command, UnitAiRules.FromData(data));
         var morale = new MoraleSystem(org, MoraleRules.FromData(data), suppression, command, move, spot);
-        var arty = new ArtillerySystem(map, org, los, ArtilleryRules.FromData(data), command, suppression, morale);
         var flow = new BattleFlow(org, _fix ? 100 : 110, 60, 30, Ticks);
-        var world = new World(seed, new MapSystem(map), org, command, move, spot, ai, fire, arty, suppression, morale, flow);
+
+        // Fix and assault has no artillery: the platoon HQ's radio then has no battery to call.
+        ISimSystem[] systems = _fix
+            ? [new MapSystem(map), org, command, move, spot, ai, fire, suppression, morale, flow]
+            : [new MapSystem(map), org, command, move, spot, ai, fire, new ArtillerySystem(map, org, los, ArtilleryRules.FromData(data), command, suppression, morale), suppression, morale, flow];
+        var world = new World(seed, systems);
 
         var rng = new SimRng((seed * 7919UL) + (_fix ? 53UL : 67UL));
         Fixed Jitter(int metres) => Fixed.FromRatio(rng.NextInt(-metres * 1000, (metres * 1000) + 1), 1000);

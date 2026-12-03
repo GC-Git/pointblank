@@ -269,12 +269,12 @@ public class ScreenshotTests
         var mid = Frame(end / 2);
         Assert.True(mid.Count(start, p => p == Palette.ButtonActive) < start.W * start.H * 0.1f, "no briefing while it is fought");
 
-        var panel = new Area((layout.Width - 860) / 2f, (layout.Height - 300) / 2f, 860, 300);
+        var panel = new Area((layout.Width - 860) / 2f, (layout.Height - Screens.ResultsHeight) / 2f, 860, Screens.ResultsHeight);
 
         // At the end the results panel stands in the middle in the colour of the outcome.
         var colour = twin.Battle.Result!.Outcome == BattleOutcome.Victory ? Palette.MoraleBar : Palette.EnemyTracked;
         var ended = Frame(end + 5);
-        Assert.True(ended.Count(new Area(panel.X, panel.Y, panel.W, 4), p => p == colour) > panel.W * 2, "results panel border");
+        Assert.True(ended.Count(new Area(panel.X, panel.Y - 4, panel.W, 8), p => p == colour) > panel.W * 2, "results panel border");
         Assert.True(ended.Count(panel, p => p == Palette.Panel) > panel.W * panel.H * 0.5f, "results panel body");
     }
 

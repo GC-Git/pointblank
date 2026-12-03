@@ -220,7 +220,8 @@ public class UiBoundaryTests
         var members = typeof(PlayerBattle).GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
             .Select(m => m.Name).Where(n => !n.StartsWith("get_", StringComparison.Ordinal)).Order(StringComparer.Ordinal);
 
-        Assert.Equal(["Create", "DebugTruth", "PlayerSide", "ScenarioId", "ScenarioIds", "Seed", "Step", "View"], members);
+        // Item 2.7 added Briefing, Playable (written text) and Result (null until the referee has ended the battle).
+        Assert.Equal(["Briefing", "Create", "DebugTruth", "Playable", "PlayerSide", "Result", "ScenarioId", "ScenarioIds", "Seed", "Step", "View"], members);
         Assert.Equal("us", PlayerBattle.Create("fix-assault", 1).View.Side);
     }
 }

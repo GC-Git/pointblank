@@ -12,6 +12,9 @@ public static class Screens
     private const float PanelWidth = 860;
     private const int Body = 15;
 
+    /// <summary>The height of the results panel, in pixels.</summary>
+    public const float ResultsHeight = 220;
+
     /// <summary>The scenario menu: one entry per playable scenario, each clickable and on its number key.</summary>
     public static IReadOnlyList<Prim> Menu(Layout layout, IReadOnlyList<ScenarioBriefing> scenarios)
     {
@@ -69,7 +72,7 @@ public static class Screens
     /// <summary>The plain results text; the battle is over behind it.</summary>
     public static void Results(List<Prim> list, Layout layout, BattleVerdict r)
     {
-        var panel = Panel(layout, 300);
+        var panel = Panel(layout, ResultsHeight);
         list.Add(new RectPrim(panel.X, panel.Y, panel.W, panel.H, Palette.Panel));
         list.Add(new RectPrim(panel.X, panel.Y, panel.W, panel.H, r.Outcome == BattleOutcome.Victory ? Palette.MoraleBar : Palette.EnemyTracked, false, 3));
         var x = panel.X + 24;
