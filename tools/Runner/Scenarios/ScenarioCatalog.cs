@@ -8,7 +8,9 @@ public static class ScenarioCatalog
 {
     private static readonly IScenario[] All = [new WanderScenario(), new PinScenario(hedges: false), new PinScenario(hedges: true), new PinScenario(hedges: false, noCasualties: true),
         new FixAssaultScenario(FixAssaultMode.BaseOfFire), new FixAssaultScenario(FixAssaultMode.NoBase), new FixAssaultScenario(FixAssaultMode.Unopposed),
-        new BombardCreepScenario(barrage: true), new BombardCreepScenario(barrage: false)];
+        new BombardCreepScenario(barrage: true), new BombardCreepScenario(barrage: false),
+        new PlayableScenario(fix: true, plan: true), new PlayableScenario(fix: true, plan: false),
+        new PlayableScenario(fix: false, plan: true), new PlayableScenario(fix: false, plan: false)];
 
     public static IReadOnlyList<string> Ids { get; } = All.Select(s => s.Id).ToArray();
 

@@ -116,6 +116,15 @@ public static class FrameBuilder
         TopStrip(list, c);
         SidePanel(list, c, squads);
         OrderBar(list, c);
+        if (c.ShowBriefing && c.Battle.Briefing is { } briefing)
+        {
+            Screens.Briefing(list, c.Layout, briefing);
+        }
+        else if (c.Battle.Result is { } result)
+        {
+            Screens.Results(list, c.Layout, result);
+        }
+
         return list;
     }
 
@@ -522,10 +531,11 @@ public static class FrameBuilder
         list.Add(new RectPrim(area.X, area.Y, area.W, area.H, Palette.Panel));
         var seconds = c.Battle.View.Tick / TicksPerSecond;
         var clock = c.Clock.Paused ? "PAUSED" : $"{c.Clock.Speed}x";
-        list.Add(new TextPrim(
-            new Pt(10, 20),
-            $"{c.Battle.ScenarioId}  seed {c.Battle.Seed}   time {seconds / 60:00}:{seconds % 60:00}   {clock}   right-click: {Words.Of(c.Mode)}",
-            Palette.Text, 14));
+        // A playable battle shows the time left, which is what ends it (item 2.7).
+        var time = c.Battle.Briefing is { } brief
+            ? $"time left {Math.Max(0, (brief.TimeLimitTicks / TicksPerSecond) - seconds) / 60:00}:{Math.Max(0, (brief.TimeLimitTicks / TicksPerSecond) - seconds) % 60:00}"
+            : $"{c.Battle.ScenarioId}  seed {c.Battle.Seed}   time {seconds / 60:00}:{seconds % 60:00}";
+        list.Add(new TextPrim(new Pt(10, 20), $"{time}   {clock}   right-click: {Words.Of(c.Mode)}", Palette.Text, 14));
         // The overlay keys; one that is on shows in its overlay's colour.
         var x = 560f;
         foreach (var (overlay, label, colour) in new[]

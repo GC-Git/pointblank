@@ -99,7 +99,7 @@ public sealed class SimClock
 
 /// <summary>The command line after Godot's <c>--</c>.</summary>
 public sealed record LaunchOptions(
-    string Scenario, ulong Seed, bool Screenshot, IReadOnlyList<int> Ticks, string Out, bool Scripted, IReadOnlyList<int> Select,
+    string? Scenario, ulong Seed, bool Screenshot, IReadOnlyList<int> Ticks, string Out, bool Scripted, IReadOnlyList<int> Select,
     float? Zoom, (float X, float Y)? Center)
 {
     /// <summary>Screenshot mode: keys pressed before the first frame, by Godot's key names (e.g. F1).</summary>
@@ -108,10 +108,13 @@ public sealed record LaunchOptions(
     /// <summary>Start on the whole map instead of the player's forces.</summary>
     public bool WholeMap { get; init; }
 
+    /// <summary>Screenshot mode: the first picture shows the briefing (item 2.7).</summary>
+    public bool Briefing { get; init; }
+
     /// <exception cref="ArgumentException">An unknown or incomplete option.</exception>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
     {
-        var o = new LaunchOptions("fix-assault", 1, false, [0], "", false, [], null, null);
+        var o = new LaunchOptions(null, 1, false, [0], "", false, [], null, null);
         for (var i = 0; i < args.Count; i++)
         {
             var name = args[i];
@@ -127,6 +130,7 @@ public sealed record LaunchOptions(
                 "--out" => o with { Out = Value() },
                 "--press" => o with { Press = Value().Split(',') },
                 "--scripted" => o with { Scripted = true },
+                "--briefing" => o with { Briefing = true },
                 "--whole-map" => o with { WholeMap = true },
                 "--select" => o with { Select = Numbers() },
                 "--zoom" => o with { Zoom = Real(Value()) },

@@ -159,7 +159,7 @@ internal sealed class BombardCreepScenario : IScenario
         return list;
     }
 
-    private static GameMap BuildMap()
+    internal static GameMap BuildMap()
     {
         var map = new GameMap("bombard-creep", 200, 60);
         for (var tx = 140; tx < map.Width; tx++)

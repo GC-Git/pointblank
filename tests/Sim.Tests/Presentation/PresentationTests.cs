@@ -350,7 +350,8 @@ public class PresentationTests
         Assert.Equal([0, 600], o.Ticks);
         Assert.Equal([1], o.Select);
         Assert.Equal((300f, 60f), o.Center);
-        Assert.Equal("fix-assault", LaunchOptions.Parse([]).Scenario);
+        Assert.Null(LaunchOptions.Parse([]).Scenario);
+        Assert.True(LaunchOptions.Parse(["--briefing"]).Briefing);
         Assert.Throws<ArgumentException>(() => LaunchOptions.Parse(["--speed"]));
         Assert.Throws<ArgumentException>(() => LaunchOptions.Parse(["--screenshot"]));
     }
